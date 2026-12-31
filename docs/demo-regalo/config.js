@@ -22,8 +22,8 @@ window.TDN = (function () {
     aniosManual: 0,                   // Si quieres forzar los años juntos, pon un número (> 0)
     ciudad: "Guadalajara",            // Ciudad donde se conocieron
     primeraCita: "Café Palermo",
-    cancion: "Until I Found You",
-    artista: "Stephen Sanchez",
+    cancion: "Can't Help Falling In Love",
+    artista: "Elvis Presley",
     viajes: ["Puerto Vallarta", "Guanajuato", "Cancún"],   // En orden cronológico
     dificiles: ["Los meses a distancia en la pandemia", "La mudanza a una ciudad nueva"],
     anecdota: "Nos quedamos encerrados fuera del depa, en pijama, a las 2 de la mañana",
@@ -82,7 +82,7 @@ window.TDN = (function () {
       "Photograph — Ed Sheeran",
       "Until I Found You — Stephen Sanchez"
     ],
-    temaPrincipal: 10,
+    temaPrincipal: 0,
     entradas: { "until-i-found-you.mp3": 36.2 },
     musica: "",         // Música de respaldo si una temporada no tiene archivo
     videoFinal: "../comun/medios/video/final.mp4", // Video oculto de la Temporada Final: MP4 local o enlace de YouTube
@@ -440,7 +440,7 @@ window.TDN = (function () {
     },
     {
       num: 11, tipo: "pelicula", titulo: "Lo que Te Hace Sonreír", anio: P.anioInicio + 3, clasificacion: "TP",
-      imagen: "../comun/medios/fotos/e1-2.webp", ...son(2), top10: false,
+      imagen: "../comun/medios/fotos/e1-2.webp", ...son(10), top10: false,
       sinopsis: `${P.gustosB.join(", ")}. Una película dedicada a todo lo que le gusta a ${P.nombreB}.`,
       creditos: cred(["Catering", P.gustosB.join(" · ")], ["Sonrisas", P.nombreB]),
       episodios: [{

@@ -172,9 +172,47 @@
   };
 
   /* ================= 5. TRANSICIONES Y TOAST ================= */
+  // Conservar el gesto del usuario para iniciar el audio, incluso en móvil.
+  let closePlayer, navigationTimer;
+  const isEpisode = url => /^episodio\.html\?/.test(url);
+  function openPlayer(url) {
+    closePlayer?.();
+    history.pushState({ episode: true }, "", url);
+    pagePlayer();
+  }
+  function clearTransition() {
+    clearTimeout(navigationTimer);
+    document.body.classList.remove("is-leaving");
+    $$(".expand-clone, .loader").forEach(el => el.remove());
+    $("#profiles")?.classList.remove("leaving");
+    $(".profile.chosen")?.classList.remove("chosen");
+  }
+  addEventListener("pagehide", () => {
+    clearTransition();
+    closePlayer?.();
+  });
+  addEventListener("pageshow", e => {
+    if (!e.persisted) return;
+    clearTransition();
+    if (location.pathname.endsWith("/episodio.html")) pagePlayer();
+  });
+  addEventListener("popstate", () => {
+    clearTransition();
+    closePlayer?.();
+    if (location.pathname.endsWith("/episodio.html")) pagePlayer();
+  });
+  document.addEventListener("click", e => {
+    const link = e.target.closest("a[href]");
+    if (!link || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey ||
+        !isEpisode(link.getAttribute("href"))) return;
+    e.preventDefault();
+    openPlayer(link.getAttribute("href"));
+  });
   function go(url) {
+    if (isEpisode(url)) return openPlayer(url);
+    clearTimeout(navigationTimer);
     document.body.classList.add("is-leaving");
-    setTimeout(() => (location.href = url), 260);
+    navigationTimer = setTimeout(() => (location.href = url), 260);
   }
   // Efecto "card to fullscreen": la miniatura crece hasta cubrir la pantalla
   function expandTo(el, url) {
@@ -192,7 +230,12 @@
     wrap.offsetWidth; // fuerza reflow
     Object.assign(wrap.style, { top: "0px", left: "0px", width: "100vw", height: "100vh", borderRadius: "0" });
     wrap.classList.add("go");
-    setTimeout(() => (location.href = url), 560);
+    if (isEpisode(url)) {
+      openPlayer(url);
+      setTimeout(() => wrap.remove(), 560);
+    } else {
+      navigationTimer = setTimeout(() => (location.href = url), 560);
+    }
   }
 
   let toastTimer;
@@ -209,7 +252,7 @@
     let l = $(".loader");
     if (!l) { l = h('<div class="loader"><div style="position:relative;display:flex;align-items:center;justify-content:center"><div class="spinner"></div><span class="logo-mono" style="position:absolute;font-size:1.6rem">T</span></div></div>'); document.body.append(l); }
     requestAnimationFrame(() => l.classList.add("show"));
-    if (then) setTimeout(then, ms);
+    if (then) navigationTimer = setTimeout(then, ms);
   }
 
   /* ================= 6. MEDIOS, LOGO Y TARJETAS ================= */
@@ -605,7 +648,7 @@
       Sound.tadum();
       setTimeout(() => { $("#start").remove(); $("#tadum").classList.add("run"); }, 220);
       ss.set("tdn_intro", 1);
-      setTimeout(() => (location.href = authOk() ? "profiles.html" : "password.html"), 5000);
+      navigationTimer = setTimeout(() => location.replace(authOk() ? "profiles.html" : "password.html"), 5000);
     };
     $("#go").onclick = start;
     $("#splash").addEventListener("click", (e) => { if (!e.target.closest(".splash-mute")) start(); });
@@ -634,7 +677,7 @@
         : norm(pw.value) === authToken || (C.acceso.demo && pw.value.trim());
       if (accepted) {
         ls.set("tdn_auth", authToken);
-        showLoader(900, () => (location.href = "profiles.html"));
+        showLoader(900, () => location.replace("profiles.html"));
       } else { f.classList.add("err"); $(".auth-box").classList.add("shake"); setTimeout(() => $(".auth-box").classList.remove("shake"), 500); }
     });
     pw.addEventListener("input", () => f.classList.remove("err"));
@@ -655,7 +698,7 @@
     $$(".profile").forEach((b) => b.addEventListener("click", () => {
       ss.set("tdn_who", b.dataset.p);
       b.classList.add("chosen"); $("#profiles").classList.add("leaving");
-      setTimeout(() => showLoader(1100, () => {
+      navigationTimer = setTimeout(() => showLoader(1100, () => {
         const back = ss.get("tdn_return"); ss.del("tdn_return");
         location.href = back || "index.html";
       }), 450);
@@ -843,6 +886,11 @@
 
   /* ================= 10. REPRODUCTOR ================= */
   function pagePlayer() {
+    if (closePlayer) return;
+    const previousTitle = document.title;
+    const lifecycle = new AbortController();
+    const { signal } = lifecycle;
+    let nextTimer;
     document.body.classList.add("player-page");
     const ep = epById(`${param("t")}-${param("e")}`);
     if (!ep) return location.replace("index.html");
@@ -862,13 +910,16 @@
         <div class="media-wrap">${sc.video ? `<video src="${esc(sc.video)}" playsinline preload="metadata"></video>` : media(sc.img, ep.season.titulo, ep.id + i, sc.poster).replace(" loop autoplay ", " loop ")}</div>
         ${textOnly ? `<div class="scene-card"><p>${esc(sc.texto)}</p></div>` : ""}</div>`;
     };
-    $("#app").innerHTML = `<div class="player controls-on" id="player">
+    const mount = document.createElement("div");
+    document.body.prepend(mount);
+    const background = [$("#app"), $("#nav")].filter(el => el && !el.inert);
+    background.forEach(el => el.inert = true);
+    mount.innerHTML = `<div class="player controls-on" id="player">
       <div class="stage" id="stage">${scenes.map(sceneHtml).join("")}</div>
       <div class="subtitle" id="sub" aria-live="polite"></div>
       <div class="intro-card ${t >= INTRO ? "hide" : ""}" id="intro"><div class="logo" data-logo="TEMPORADAS DE NOSOTROS"></div>
         <div class="ep-label">${isMovie(ep.season) ? "Una película original" : `Serie original · ${esc(ep.season.titulo)} · Episodio ${ep.e}`}</div><h1>${esc(ep.titulo)}</h1></div>
       <div class="big-play" id="bigPlay"><span></span></div>
-      <button class="btn btn-play audio-start" hidden>▶ Reproducir con sonido</button>
       <button class="skip-intro hidden" id="skip">Saltar intro</button>
       <div class="p-top"><button class="back" id="back" aria-label="Volver">${I.back}</button><span class="p-title">${esc(epFull(ep))}</span></div>
       <div class="p-bottom">
@@ -889,7 +940,7 @@
         </div></div></div>`;
     renderLogos();
 
-    const player = $("#player"), sceneEls = $$(".scene"), sub = $("#sub"), intro = $("#intro"), skip = $("#skip");
+    const player = $("#player"), sceneEls = $$(".scene", player), sub = $("#sub"), intro = $("#intro"), skip = $("#skip");
     const fill = $("#fill"), knob = $("#knob"), buf = $("#buf"), timeEl = $("#time"), bar = $("#bar");
     const playBtn = $('[data-a="play"]'), muteBtn = $('[data-a="mute"]'), volR = $("#volR");
     let playing = false, last = 0, cur = -1, curBeat = -1, ended = false, savedAt = 0, introSound = false;
@@ -913,12 +964,10 @@
     player.classList.toggle("no-subs", !subsOn());
     $('[data-a="subs"]').classList.toggle("off", !subsOn());
 
-    const start = $(".audio-start", player);
-    start.onclick = () => play();
     let fade, inScenes = false;
     function syncScene() {
       if (music) {
-        const pos = cue(musicSrc) + Math.max(0, t - INTRO);
+        const pos = cue(musicSrc) + t;
         music.currentTime = music.duration ? pos % music.duration : pos;
       }
       const video = $(".scene.on video");
@@ -927,27 +976,20 @@
         video.currentTime = video.loop && video.duration ? pos % video.duration : pos;
       }
     }
-    function startScene() {
-      Sound.introAudio?.pause();
-      syncScene();
-      const video = $(".scene.on video");
-      const blocked = err => {
-        if (!playing || ended || err.name !== "NotAllowedError") return;
-        pause(false); start.hidden = false;
-      };
-      music?.play().catch(blocked);
-      video?.play().catch(blocked);
+    function blocked(err) {
+      if (!signal.aborted && playing && !ended && err.name === "NotAllowedError") pause(false);
     }
     function play() {
-      if (ended) return;
+      if (ended || signal.aborted) return;
       playing = true; playBtn.innerHTML = I.pause;
-      if (t < INTRO && !introSound) { introSound = true; Sound.tadum(); }
-      start.hidden = true;
-      if (t >= INTRO) startScene();
-      else if (Sound.introAudio?.paused) Sound.introAudio.play().catch(() => {});
+      syncScene();
+      if (music) music.play().catch(blocked);
+      else if (t < INTRO && !introSound) { introSound = true; Sound.tadum(); }
+      if (t >= INTRO) $(".scene.on video")?.play().catch(blocked);
       flash(I.play); poke();
     }
     function pause(showFlash = true) {
+      clearTimeout(idle);
       playing = false; playBtn.innerHTML = I.play;
       Sound.introAudio?.pause(); music?.pause();
       $(".scene.on video")?.pause();
@@ -961,7 +1003,7 @@
     function seek(to) {
       if (ended) return;
       t = clamp(to, 0, D - 0.2);
-      if (t < INTRO) { music?.pause(); $(".scene.on video")?.pause(); }
+      if (t < INTRO) $(".scene.on video")?.pause();
       render(true);
     }
     function saveWatch(force) {
@@ -996,12 +1038,16 @@
       }
       const entering = !inScenes && t >= INTRO;
       inScenes = t >= INTRO;
-      if (playing && entering) startScene();
-      else if (force && inScenes) syncScene();
+      if (force) syncScene();
+      if (playing && entering) {
+        Sound.introAudio?.pause();
+        $(".scene.on video")?.play().catch(blocked);
+      }
       if (playing) saveWatch();
     }
 
     function frame(ts) {
+      if (signal.aborted) return;
       const dt = last ? Math.min(0.25, (ts - last) / 1000) : 0; last = ts;
       if (playing) {
         t += dt;
@@ -1021,7 +1067,7 @@
     player.addEventListener("mousemove", poke);
     // Tocar la imagen: con mouse pausa/reanuda; en táctil, primero muestra controles
     player.addEventListener("pointerup", (e) => {
-      if (ended || e.target.closest(".p-top, .p-bottom, .audio-start, .skip-intro, .endscreen, .title-credits")) return;
+      if (ended || e.target.closest(".p-top, .p-bottom, .skip-intro, .endscreen, .title-credits")) return;
       if (e.pointerType === "mouse") return toggle();
       if (!player.classList.contains("controls-on")) poke(); else toggle();
     });
@@ -1053,7 +1099,7 @@
       }
     };
     $$(".p-btn[data-a]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); actions[b.dataset.a](); poke(); }));
-    document.addEventListener("fullscreenchange", () => ($('[data-a="full"]').innerHTML = isFs() ? I.unfull : I.full));
+    document.addEventListener("fullscreenchange", () => ($('[data-a="full"]').innerHTML = isFs() ? I.unfull : I.full), { signal });
     skip.onclick = () => { seek(INTRO); if (!playing) play(); };
     $("#back").onclick = () => { saveWatch(true); go(`temporada.html?t=${ep.t}`); };
     addEventListener("keydown", (e) => {
@@ -1066,8 +1112,19 @@
       else if (k === "m") actions.mute();
       else if (k === "escape" && !isFs()) $("#back").click();
       poke();
-    });
-    addEventListener("pagehide", () => saveWatch(true));
+    }, { signal });
+    closePlayer = () => {
+      saveWatch(true);
+      lifecycle.abort();
+      clearTimeout(idle); clearInterval(fade); clearInterval(nextTimer);
+      music?.pause(); Sound.introAudio?.pause();
+      $$("video", mount).forEach(video => video.pause());
+      mount.remove();
+      background.forEach(el => el.inert = false);
+      document.title = previousTitle;
+      document.body.classList.remove("player-page");
+      closePlayer = null;
+    };
 
     // --- Final del episodio ---
     function finish() {
@@ -1099,7 +1156,7 @@
       let y = 0, lastTs = 0, closed = false;
       const close = () => { if (closed) return; closed = true; el.classList.remove("show"); setTimeout(() => el.remove(), 500); then(); };
       const step = (ts) => {
-        if (closed) return;
+        if (closed || signal.aborted) return;
         const dt = lastTs ? (ts - lastTs) / 1000 : 0; lastTs = ts;
         y += 70 * dt; roll.style.transform = `translateY(${-y}px)`;
         if (y < H) requestAnimationFrame(step); else close();
@@ -1135,11 +1192,11 @@
       player.append(es);
       // Solo pasa solo al siguiente episodio dentro de una serie; al terminar un título no se reproduce nada más
       const autoNext = !seasonEnd && nxt;
-      requestAnimationFrame(() => { es.classList.add("show"); if (autoNext) $("#nextBtn").classList.add("run"); });
+      requestAnimationFrame(() => { if (signal.aborted) return; es.classList.add("show"); if (autoNext) $("#nextBtn").classList.add("run"); });
       let n = 10;
       const label = nxt ? "Ver siguiente" : "Ver el final";
       if (!autoNext) $("#nextTxt").textContent = label;
-      const iv = autoNext ? setInterval(() => { n--; $("#nextTxt").textContent = n > 0 ? `${label} en ${n}` : label; if (n <= 0) { clearInterval(iv); go(target); } }, 1000) : 0;
+      const iv = nextTimer = autoNext ? setInterval(() => { n--; $("#nextTxt").textContent = n > 0 ? `${label} en ${n}` : label; if (n <= 0) { clearInterval(iv); go(target); } }, 1000) : 0;
       $(".end-back", es).onclick = () => { clearInterval(iv); go("index.html"); };
       $("#nextBtn").onclick = () => { clearInterval(iv); go(target); };
       $("#again").onclick = () => { clearInterval(iv); es.remove(); clearInterval(fade); music?.pause(); applyVol(); introSound = false; ended = false; t = 0; cur = -1; curBeat = -1; render(true); play(); };
@@ -1284,9 +1341,9 @@
     const songSrc = C.media.temporadas?.[C.media.temaPrincipal ?? 3];
     if (songSrc && !Sound.muted) { const song = new Audio(songSrc); song.loop = true; song.volume = 0.7; song.currentTime = cue(songSrc);
       song.play().catch(() => {
-        const btn = h('<button class="btn btn-play audio-start">▶ Activar música</button>');
-        document.body.append(btn);
-        btn.onclick = () => song.play().then(() => btn.remove()).catch(() => toast("Audio no disponible"));
+        document.addEventListener("click", () => {
+          if (!Sound.muted) song.play().catch(() => {});
+        }, { once: true });
       }); }
     const roll = $("#roll"), H = roll.offsetHeight + innerHeight;
     let y = 0, speed = 48, last = 0, done = false;

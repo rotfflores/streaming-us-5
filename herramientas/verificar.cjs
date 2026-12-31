@@ -45,7 +45,9 @@ for (const slug of orders) {
       assert.equal(data.media.canciones.length, 11);
       assert.ok(data.temporadas.some(t => t.musica.endsWith('/a-thousand-years.mp3')));
       assert.ok(data.temporadas.some(t => t.musica.endsWith('/photograph.mp3')));
-      assert.ok(data.temporadas[0].musica.endsWith('/until-i-found-you.mp3'));
+      assert.equal(data.media.temaPrincipal, 0);
+      assert.ok(data.temporadas[0].musica.endsWith('/temporada-0.mp3'));
+      assert.ok(data.temporadas.some(t => t.musica.endsWith('/until-i-found-you.mp3')));
       assert.equal(data.acceso.password, 'bonita');
       assert.equal(data.notificacion.whatsapp, '');
       assert.equal(data.notificacion.email, '');

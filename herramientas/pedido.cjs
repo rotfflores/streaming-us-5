@@ -61,8 +61,8 @@ if (!update) {
 for (const file of fs.readdirSync(pages)) {
   const template = fs.readFileSync(path.join(pages, file), 'utf8');
   const html = template
-    .replace(/(src|href)="(styles\.css|script\.js|arcade\.js|favicon\.svg)(?:\?[^"]*)?"/g, '$1="../comun/$2"')
-    .replace(/(src="config\.js)\?[^"]+"/g, '$1"')
+    .replace(/(src|href)="(styles\.css|script\.js|arcade\.js|favicon\.svg)(?:\?[^"]*)?"/g, '$1="../comun/$2?v=5.1"')
+    .replace(/(src="config\.js)\?[^"]+"/g, '$1?v=5.1"')
     .replace(/<!-- METADATOS_DEL_PEDIDO -->/, socialTags);
   fs.writeFileSync(path.join(folder, file), html, 'utf8');
 }
