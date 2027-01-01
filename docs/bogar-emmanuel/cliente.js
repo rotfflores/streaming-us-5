@@ -143,7 +143,7 @@
 
   /* ================= 4. SONIDO ================= */
   // Audio del logo configurable por cliente; el resto de efectos sigue siendo sintetizado.
-  const cue = src => C.media.entradas?.[src?.split("/").pop()] || 0;
+  const cue = src => C.media.entradas?.[src?.split("?")[0].split("/").pop()] || 0;
   const Sound = {
     get muted() { return ls.get("tdn_mute", false); },
     set muted(v) { ls.set("tdn_mute", !!v); if (this.introAudio) this.introAudio.muted = !!v; },

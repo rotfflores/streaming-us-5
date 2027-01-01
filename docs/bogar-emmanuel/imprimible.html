@@ -38,7 +38,7 @@
       .ticket { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; grid-template-columns: 1fr 250px; }
     }
   </style>
-  <script src="config.js?v=5.1"></script>
+  <script src="config.js?v=bogar2"></script>
   <link rel="stylesheet" href="cliente.css">
 </head>
 <body>
@@ -82,9 +82,9 @@
       document.getElementById("pw").textContent = C.acceso.password || "—";
       const syncPw = () => (pwWrap.style.display = cb.checked && C.acceso.password ? "" : "none");
       cb.onchange = syncPw; syncPw();
-      document.getElementById("qr").innerHTML='<img src="assets/qr.png" alt="Código QR para abrir el regalo">';
+      document.getElementById("qr").innerHTML='<img src="assets/qr.png?v=0bc484c" alt="Código QR para abrir el regalo">';
       document.getElementById("png").onclick = () => {
-        const a=document.createElement("a"); a.href="assets/qr.png"; a.download="qr-bogar.png"; a.click();
+        const a=document.createElement("a"); a.href="assets/qr.png?v=0bc484c"; a.download="qr-bogar.png"; a.click();
       };
     })();
   </script>

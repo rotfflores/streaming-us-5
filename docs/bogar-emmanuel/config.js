@@ -1,6 +1,6 @@
 window.TDN = (() => {
- const f = n => 'assets/fotos/'+n+'.webp';
- const tracks = ['assets/audio/eros.mp3',...['temporada-0','until-i-found-you','a-thousand-years'].map(n=>'../comun/medios/audio/'+n+'.mp3')];
+ const f = n => 'assets/fotos/'+n+'.webp'+(n===15?'?v=0bc484c':'');
+ const tracks = ['assets/audio/eros.mp3?v=0bc484c',...['temporada-0','until-i-found-you','a-thousand-years'].map(n=>'../comun/medios/audio/'+n+'.mp3')];
  const songs = ['Por Ti Me Casaré — Eros Ramazzotti',"Can’t Help Falling in Love — Elvis Presley",'Until I Found You — Stephen Sanchez','A Thousand Years — Christina Perri'];
  const creditos = [['Para','Bogar Emmanuel'],['Con todo mi amor','Yo'],['Banda sonora',songs.join(' · ')],['Imágenes de apoyo','Mixkit y Pexels'],['','Que nos queden muchas fotos por tomar.']];
  function ep(titulo,descripcion,m,ids,lines){
@@ -58,7 +58,7 @@ window.TDN = (() => {
  return {
  pareja:{nombreA:'Yo',nombreB:'Bogar Emmanuel',apodo:'Bogar',apodos:['Bogar'],viajes:[]},
  fotos:{hero:f(15),perfilB:f(19),perfilPareja:f(18),t0:f(15),t1:f(27),t2:f(4),t3:f(12),t4:f(16),t5:f(5),final:f(25),postCreditos:f(6)},
- media:{intro:'../comun/medios/audio/intro.mp3',temporadas:tracks,temaPrincipal:0,entradas:{'eros.mp3':155.4,'temporada-0.mp3':112,'until-i-found-you.mp3':36.2,'a-thousand-years.mp3':224},videoFinal:'assets/video/final.mp4'},
+ media:{intro:'../comun/medios/audio/intro.mp3',temporadas:tracks,temaPrincipal:0,entradas:{'eros.mp3':155.4,'temporada-0.mp3':112,'until-i-found-you.mp3':36.2,'a-thousand-years.mp3':224},videoFinal:'assets/video/final.mp4?v=0bc484c'},
  acceso:{demo:false,password:'bogar',pistaPassword:'Tu primer nombre en minúsculas',estreno:''},
  notificacion:{whatsapp:'527821047818'},
  sitio:{url:'https://streaming-us-5.rotfstudio.com/bogar-emmanuel/',coincidencia:100,clasificacion:'TP',clasificacionTexto:'Amor y familia',heroTag:'PARA BOGAR',heroTop:'Nuestro capítulo',estrenoTexto:'4 películas y una serie para Bogar Emmanuel',sinopsis:'De nuestra foto de boda a las luces de diciembre. Bogar Emmanuel, en este álbum hay un sí que volvería a darte y una foto que aún nos falta tomar.',generos:['Romance','Familia'],filaRecomendada:caps[0].titulo},
