@@ -1,0 +1,13 @@
+.scene .media-wrap:has(img)::before{content:"";position:absolute;inset:-8%;background:var(--foto) center/cover;filter:blur(24px) brightness(.42)}
+.scene .media-wrap img.media-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.scene.on .media-wrap:has(img){animation:none}
+.hero-bg img.media-img,.thumb img.media-img,.ep-thumb img.media-img{object-position:center 36%}
+@media(max-width:899px){
+ .home-hero .hero-content,.season-hero .hero-content{padding-top:clamp(255px,42svh,420px);padding-bottom:85px}
+ .home-hero .hero-bg,.season-hero .hero-bg{height:clamp(335px,58svh,540px);animation:none;mask-image:linear-gradient(#000 55%,transparent)}
+ .hero .hero-synopsis{-webkit-line-clamp:5}
+ .hero::before{background:linear-gradient(transparent 25%,#14141499 53%,#141414)}
+}
+@media(min-width:900px){
+ .hero .hero-bg{left:25%;mask-image:linear-gradient(90deg,transparent,#000 42%)}
+}
