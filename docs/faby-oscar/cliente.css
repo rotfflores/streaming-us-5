@@ -1,6 +1,0 @@
-.scene .media-wrap img{object-fit:contain;background:#100d0d}
-.scene.on .media-wrap:has(img){animation:none}
-img.media-img{object-position:50% 30%}
-.hero-bg img[src="assets/hero.webp"]{object-position:80% top}
-@media(max-width:700px){.hero-bg img[src="assets/hero.webp"]{content:url(assets/2.webp);object-position:center top;filter:brightness(.67)}.hero-synopsis{font-size:.88rem}}
-#respuesta{width:100%;min-height:6em}@media(max-width:700px){.home-hero:has(img[src="assets/hero.webp"]) .hero-content{padding-top:max(265px,36svh);padding-bottom:10svh}.home-hero:has(img[src="assets/hero.webp"]) .hero-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 25%,#101010aa 60%,#141414)}}
