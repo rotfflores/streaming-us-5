@@ -1,0 +1,13 @@
+.scene .media-wrap::before{content:"";position:absolute;inset:-8%;background:var(--foto) center/cover;filter:blur(26px) brightness(.45)}
+.scene.on .media-wrap{animation:none}
+.scene .media-wrap img.media-img{object-fit:contain}
+.media-img[src$="/11.webp"],.media-img[src$="/20.webp"]{object-position:50% 21%}
+.media-img[src$="/12.webp"]{object-position:50% 64%}
+.home-hero .hero-title{text-wrap:balance}
+@media(max-width:700px){
+.home-hero .hero-bg:has(img[src$="/28.webp"]){animation:none;background:linear-gradient(#100d0c 1%,rgba(16,13,12,.93) 27%,transparent 62%),url(assets/fotos/19.webp) center bottom/100% auto no-repeat,#100d0c}
+.home-hero .hero-bg img[src$="/28.webp"]{display:none}
+}
+@media(min-width:1000px){
+.home-hero .hero-bg:has(img[src$="/28.webp"]){left:20%;mask-image:linear-gradient(to right,transparent,#000 32%)}
+}
