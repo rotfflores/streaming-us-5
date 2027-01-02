@@ -66,7 +66,7 @@ const temporadas=Array.from({length:15},(_,i)=>{
 })
 return {pareja:{nombreB:'Medina',nombreA:'Yo',ciudad:'Familia',viajes:[],anioInicio:'Siempre tú'},temporadas,
 fotos:{hero:img('beso'),perfilB:img(17),perfilPareja:img(14),puzzle:img(63),...Object.fromEntries([8,15,1,43,19,41,30,67].map((n,i)=>['t'+i,img(n)]))},
-media:{entradas,temaPrincipal:0,temporadas:tracks.map((_,i)=>song(i)),videoFinal:'assets/montaje.mp4'},
+media:{intro:'assets/intro.mp3',entradas,temaPrincipal:0,temporadas:tracks.map((_,i)=>song(i)),videoFinal:'assets/montaje.mp4'},
 acceso:{password:'medina',pistaPassword:'Tu nombre de perfil, en minúsculas.'},notificacion:{whatsapp:'523329850890'},
 sitio:{url:'https://streaming-us-5.rotfstudio.com/medina/',heroTag:'Para Medina',heroTop:'Nuestra historia favorita',sinopsis:intro.split('\n')[0],generos:['Romance','Familia','Recuerdos'],clasificacion:'TP',clasificacionTexto:'Para toda la familia',coincidencia:100,filaRecomendada:'Siempre tú'},
 extras:[{titulo:'Mi deseo para 2027',img:img('deseo'),video:'assets/deseo.mp4',texto:'Para ti, Medina. Un deseo más para nuestra historia.'},{titulo:'En movimiento',img:img('v0'),video:'assets/v0.mp4',texto:'Hay momentos que necesitan más de una fotografía.'},{titulo:'Un dibujo de los dos',img:img('v1'),video:'assets/v1.mp4',texto:'Entre tantos retratos, también guardé este para ti.'},{titulo:'Para Medina',img:img(63),texto:intro}],
