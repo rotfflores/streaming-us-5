@@ -133,8 +133,8 @@
     if (page === "splash") return true;
     const goTo = (u) => { location.replace(u); return false; };
     const here = (location.pathname.split("/").pop() || "index.html") + location.search + location.hash;
-    if (!estrenoOk()) return goTo("splash.html");
-    if (!ss.get("tdn_intro")) { if (page !== "home" || location.search || location.hash) ss.set("tdn_return", here); return goTo("splash.html"); }
+    if (!estrenoOk()) return goTo("splash.html?v=4");
+    if (!ss.get("tdn_intro")) { if (page !== "home" || location.search || location.hash) ss.set("tdn_return", here); return goTo("splash.html?v=4"); }
     if (!authOk()) return page === "password" ? true : goTo("password.html");
     if (page === "password") return goTo("profiles.html");
     if (page !== "profiles" && !ss.get("tdn_who")) { if (page !== "home" || location.search || location.hash) ss.set("tdn_return", here); return goTo("profiles.html"); }
@@ -367,7 +367,7 @@
             <a href="index.html">${avatarHtml(pr)} Perfil de ${esc(pr.name)}</a>
             <a href="profiles.html" data-switch>${avatarHtml(pr === PROFILES.b ? PROFILES.pareja : PROFILES.b)} ${esc(pr === PROFILES.b ? PROFILES.pareja.name : PROFILES.b.name)}</a>
             <hr><a href="profiles.html" data-switch>Cambiar de perfil</a>
-            <a href="splash.html">Ver la intro otra vez</a>
+            <a href="splash.html?v=4">Ver la intro otra vez</a>
             <button type="button" data-reset>Reiniciar progreso</button>
           </div></div>
       </div></header>`);
@@ -604,7 +604,6 @@
   /* ---------- SPLASH (intro TA-DUM + fecha de estreno) ---------- */
   function pageSplash() {
     const root = $("#app");
-    const muteBtn = () => `<button class="icon-btn splash-mute" aria-label="Sonido">${Sound.muted ? I.mute : I.vol}</button>`;
     const ribbons = Array.from({ length: 34 }, (_, i) => {
       const hue = [355, 8, 28, 47, 205, 265, 326][i % 7];
       const spread = (i - 16.5) * 4.5;
@@ -630,29 +629,56 @@
       return;
     }
 
-    root.innerHTML = `<div class="splash" id="splash">${muteBtn()}
+    root.innerHTML = `<div class="splash" id="splash"><audio id="opening" preload="auto" playsinline src="assets/apertura.mp3"></audio>
       <div class="splash-start" id="start">
         <div class="logo" data-logo="TEMPORADAS DE NOSOTROS"></div>
         <p>Películas y series originales para <b style="color:#fff">${esc(P.nombreB)}</b></p>
-        <button class="btn btn-red" id="go">${I.play} Comenzar</button>
-        <p style="font-size:.8rem">Mejor con sonido 🔊</p>
+        <button class="btn btn-red" id="go">${I.play} Comenzar con sonido</button>
+        <button id="silent" class="btn btn-gray">Ver sin sonido</button><p id="audioStatus" role="status" style="font-size:.9rem">Ajusta el volumen multimedia de tu dispositivo.</p>
       </div>
       <div class="tadum" id="tadum"><div class="tadum-ribbons">${ribbons}</div><div class="tadum-letter">T</div>
         <div class="logo tadum-final" data-logo="TEMPORADAS DE NOSOTROS"></div></div></div>`;
     renderLogos(root);
-    $(".splash-mute").onclick = (e) => { e.stopPropagation(); Sound.muted = !Sound.muted; e.currentTarget.innerHTML = Sound.muted ? I.mute : I.vol; };
-    let started = false;
-    const start = () => {
-      if (started) return; started = true;
-      $("#start").style.opacity = 0;
-      Sound.tadum();
-      setTimeout(() => { $("#start").remove(); $("#tadum").classList.add("run"); }, 220);
+    const audio = $("#opening"), goBtn = $("#go"), status = $("#audioStatus");
+    let playing = false, attempt = 0, timeout;
+    const animate = () => {
+      if (playing) return;
+      playing = true;
+      clearTimeout(timeout);
+      $("#start").remove();
+      $("#tadum").classList.add("run");
       ss.set("tdn_intro", 1);
       navigationTimer = setTimeout(() => location.replace(authOk() ? "profiles.html" : "password.html"), 5000);
     };
-    $("#go").onclick = start;
-    $("#splash").addEventListener("click", (e) => { if (!e.target.closest(".splash-mute")) start(); });
-    addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && start());
+    $("#silent").onclick = () => {
+      ++attempt;
+      audio.pause();
+      animate();
+    };
+    goBtn.onclick = () => {
+      const id = ++attempt;
+      goBtn.disabled = true;
+      status.textContent = "Cargando sonido…";
+      const retry = () => {
+        if (playing || id !== attempt) return;
+        ++attempt;
+        clearTimeout(timeout);
+        audio.pause();
+        goBtn.disabled = false;
+        goBtn.textContent = "Reintentar con sonido";
+        status.textContent = "No se pudo iniciar el audio. Toca para volver a intentarlo.";
+      };
+      if (audio.error) audio.load();
+      audio.muted = false;
+      audio.volume = 1;
+      timeout = setTimeout(retry, 10000);
+      audio.play().then(() => {
+        if (id !== attempt) return;
+        Sound.muted = false;
+        animate();
+      }).catch(retry);
+    };
+    goBtn.focus({preventScroll:true});
   }
 
   /* ---------- PASSWORD ---------- */
