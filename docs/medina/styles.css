@@ -975,3 +975,5 @@ body.searching .hero, body.searching main.rows { display: none; }
  .home-hero .hero-bg img{object-position:center 42%}
  .home-hero .hero-btns .btn,.season-hero .hero-btns .btn{font-size:14px;padding:10px 12px}
 }
+.home-hero .hero-bg img[src$="beso.jpg"],.auth-bg img[src$="beso.jpg"]{object-position:50% 8%}
+@media(max-width:849px){.home-hero .hero-bg img[src$="beso.jpg"]{object-position:50% 0%}}
