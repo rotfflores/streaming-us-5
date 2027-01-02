@@ -115,7 +115,6 @@
 
   const PROFILES = {
     b: { name: P.nombreB, img: F.perfilB, color: "linear-gradient(135deg,#e50914,#6d0610)" },
-    pareja: { name: "Tú y yo", img: F.perfilPareja, color: "linear-gradient(135deg,#2c7bd6,#123a6b)", mark: "♥" }
   };
   const profile = () => PROFILES[ss.get("tdn_who")] || PROFILES.b;
   const avatarHtml = (p, cls = "avatar") =>
@@ -322,7 +321,7 @@
     return `<div class="card" tabindex="0" role="button" data-kind="extra" data-id="${i}" aria-label="${esc(x.titulo)}">
       <div class="thumb ${x.img ? "" : "has-ph"}">${media(x.img, x.titulo, "x" + i)}
         <span class="badge-letter">T</span>
-        <div class="thumb-title"><small>Detrás de cámaras</small>${esc(x.titulo)}</div>
+        <div class="thumb-title"><small>${x.video ? "▶ Video completo" : "Detrás de cámaras"}</small>${esc(x.titulo)}</div>
       </div></div>`;
   }
   function topCard(s, rank) {
@@ -365,14 +364,12 @@
         <div class="profile-menu"><button class="pm-btn" aria-label="Menú de perfil">${avatarHtml(pr)}</button><span class="caret hide-sm">${I.caret}</span>
           <div class="dropdown">
             <a href="index.html">${avatarHtml(pr)} Perfil de ${esc(pr.name)}</a>
-            <a href="profiles.html" data-switch>${avatarHtml(pr === PROFILES.b ? PROFILES.pareja : PROFILES.b)} ${esc(pr === PROFILES.b ? PROFILES.pareja.name : PROFILES.b.name)}</a>
-            <hr><a href="profiles.html" data-switch>Cambiar de perfil</a>
             <a href="splash.html">Ver la intro otra vez</a>
             <button type="button" data-reset>Reiniciar progreso</button>
           </div></div>
       </div></header>`);
     const drawer = h(`<nav class="drawer" aria-label="Menú">
-      <div class="drawer-head">${avatarHtml(pr)}<div><b>${esc(pr.name)}</b><br><a href="profiles.html" data-switch style="padding:0;color:var(--netflix-gray);font-size:.85rem">Cambiar perfil</a></div></div>
+      <div class="drawer-head">${avatarHtml(pr)}<div><b>${esc(pr.name)}</b><br><a href="profiles.html" data-switch style="padding:0;color:var(--netflix-gray);font-size:.85rem">Ver mi perfil</a></div></div>
       ${links.map(([k, l, u]) => `<a href="${u}" class="${k === active ? "active" : ""}">${l}</a>`).join("")}
       <a href="final.html">${esc(C.final.titulo)}</a>
       <button type="button" data-reset>Reiniciar progreso</button></nav>`);
@@ -584,13 +581,13 @@
   function openModal(x, seed) {
     const bd = h(`<div class="modal-backdrop" role="dialog" aria-modal="true" aria-label="${esc(x.titulo)}"><div class="modal">
       <button class="icon-btn modal-close" aria-label="Cerrar">${I.close}</button>
-      <div class="modal-media">${media(x.img, x.titulo, seed)}</div>
+      ${x.video ? `<video class="extra-video" controls playsinline preload="metadata" poster="${esc(x.img)}" src="${esc(x.video)}"></video>` : `<div class="modal-media">${media(x.img, x.titulo, seed)}</div>`}
       <div class="modal-body"><div class="meta" style="margin-bottom:.8rem"><span class="match">${C.sitio.coincidencia}% para ti</span><span class="hd">HD</span><span>Detrás de cámaras</span></div>
       <h2>${esc(x.titulo)}</h2><p>${esc(x.texto)}</p></div></div></div>`);
     document.body.append(bd);
     document.body.style.overflow = "hidden";
     requestAnimationFrame(() => bd.classList.add("show"));
-    const close = () => { bd.classList.remove("show"); document.body.style.overflow = ""; setTimeout(() => bd.remove(), 250); removeEventListener("keydown", onKey); };
+    const close = () => { bd.querySelector("video")?.pause(); bd.classList.remove("show"); document.body.style.overflow = ""; setTimeout(() => bd.remove(), 250); removeEventListener("keydown", onKey); };
     const onKey = (e) => e.key === "Escape" && close();
     addEventListener("keydown", onKey);
     bd.addEventListener("click", (e) => { if (e.target === bd || e.target.closest(".modal-close")) close(); });
@@ -688,13 +685,12 @@
   function pageProfiles() {
     $("#app").innerHTML = `<div class="profiles" id="profiles">
       <a class="top-logo" href="#"><span class="logo" data-logo="TEMPORADAS DE NOSOTROS"></span></a>
-      <h1>¿Quién está viendo?</h1>
+      <h1>Para ti, Alfonso</h1>
       <div class="profile-list">${Object.entries(PROFILES).map(([k, p]) => `
         <button class="profile" data-p="${k}"><div class="pic" style="background:${p.color}">${p.img ? `<img class="media-img" src="${esc(p.img)}" alt="">` : `<span class="initial">${esc(p.mark || initial(p.name))}</span>`}</div>
         <span class="name">${esc(p.name)}</span></button>`).join("")}</div>
-      <button class="btn btn-outline" id="manage">Administrar perfiles</button></div>`;
+      </div>`;
     renderLogos();
-    $("#manage").onclick = () => toast("Solo hay dos perfiles en esta casa ❤️");
     $$(".profile").forEach((b) => b.addEventListener("click", () => {
       ss.set("tdn_who", b.dataset.p);
       b.classList.add("chosen"); $("#profiles").classList.add("leaving");

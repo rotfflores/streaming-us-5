@@ -11,3 +11,7 @@ img[src$="fotos/4.webp"]{object-position:50% 12%}
 .home-hero:has(img[src*="assets/fotos/"]) .hero-content,.season-hero:has(img[src*="assets/fotos/"]) .hero-content{padding-top:clamp(260px,40svh,395px);padding-bottom:90px;background:linear-gradient(transparent 29%,#090909c9 56%,#141414)}
 .hero-bg img[src$="fotos/0.webp"]{object-position:center top}
 }
+.extra-video{display:block;width:100%;max-height:60svh;background:#000;object-fit:contain}
+.modal:has(.extra-video){max-height:92svh;overflow:auto}
+.scene .media-wrap video[src*="video/dey"]{object-fit:contain;background:#090909}
+.scene.on .media-wrap:has(video[src*="video/dey"]){animation:none}
