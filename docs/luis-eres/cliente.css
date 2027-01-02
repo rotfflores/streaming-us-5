@@ -1,0 +1,12 @@
+.scene .media-wrap:has(img){background:#090909}
+.scene.on .media-wrap:has(img){animation:none}
+.scene .media-wrap img.media-img{object-fit:contain}
+.hero-bg img,.thumb img{object-position:50% 37%}
+.home-hero .hero-bg img{object-position:50% 32%}
+@media(min-width:900px){.home-hero .hero-bg{left:22%}.home-hero .hero-bg img{mask-image:linear-gradient(90deg,transparent,#000 28%)}}
+@media(max-width:799px){
+.home-hero .hero-content,.season-hero .hero-content{padding-top:clamp(260px,42svh,420px);padding-bottom:86px}
+.hero .hero-bg{height:clamp(335px,57svh,540px);mask-image:linear-gradient(#000 52%,transparent)}
+.hero .hero-bg img{object-position:50% 32%}
+.hero{background:#141414}
+}
